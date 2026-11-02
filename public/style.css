@@ -1,0 +1,389 @@
+@font-face { font-family: 'Cinzel Decorative'; font-weight: 400; font-display: swap; src: url('fonts/CinzelDecorative-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Cinzel Decorative'; font-weight: 700; font-display: swap; src: url('fonts/CinzelDecorative-Bold.ttf') format('truetype'); }
+@font-face { font-family: 'IM Fell English'; font-style: normal; font-display: swap; src: url('fonts/IMFellEnglish-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'IM Fell English'; font-style: italic; font-display: swap; src: url('fonts/IMFellEnglish-Italic.ttf') format('truetype'); }
+
+:root {
+  --ink: #06040c;
+  --gold: #e9c97f;
+  --gold-deep: #b8873d;
+  --cream: #f4e6c6;
+  --violet: #9d84ff;
+  --moon-x: 70%;
+  --moon-y: 16%;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--ink);
+  color: var(--cream);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; border-radius: 12px; }
+
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+/* ---------- Background painting ---------- */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 55% 20%, #1b1f3d, #07060f 70%);
+}
+/* object-position must match BG.pos in app.js, which places the moonbeams on the painted moon. */
+#forest img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+  opacity: 0;
+  transform-origin: var(--moon-x) var(--moon-y);
+  transition: opacity 1.8s ease;
+  animation: breathe 50s ease-in-out infinite alternate;
+}
+.bg-ready #forest img { opacity: 1; }
+@keyframes breathe { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* Darkens the edges always, and the whole scene a little once the card is out, so the card stands forward. */
+.veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 65% at 50% 50%, transparent 40%, rgba(3, 2, 8, 0.65) 100%), rgba(3, 2, 8, 0.15);
+  transition: background-color 2s;
+}
+body:has(#stage[data-state='revealed']) .veil { background-color: rgba(3, 2, 8, 0.4); }
+
+/* ---------- Atmosphere ---------- */
+
+.moonbeams {
+  position: fixed;
+  left: var(--moon-x);
+  top: var(--moon-y);
+  width: 200vmax;
+  height: 200vmax;
+  margin: -100vmax 0 0 -100vmax;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(200, 220, 255, 0.07) 0deg 2.5deg, transparent 2.5deg 11deg, rgba(190, 170, 255, 0.05) 11deg 13deg, transparent 13deg 23deg);
+  -webkit-mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 18%, transparent 45%);
+  mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.5) 18%, transparent 45%);
+  mix-blend-mode: screen;
+  animation: beams 120s linear infinite, beamPulse 9s ease-in-out infinite alternate;
+}
+@keyframes beams { to { transform: rotate(360deg); } }
+@keyframes beamPulse { from { opacity: 0.45; } to { opacity: 1; } }
+
+.fog {
+  position: fixed;
+  left: 0;
+  width: 300%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 18% 40% at 10% 60%, rgba(150, 190, 200, 0.22), transparent 70%),
+    radial-gradient(ellipse 22% 35% at 30% 50%, rgba(160, 150, 220, 0.18), transparent 70%),
+    radial-gradient(ellipse 16% 45% at 52% 65%, rgba(150, 200, 190, 0.2), transparent 70%),
+    radial-gradient(ellipse 24% 38% at 74% 55%, rgba(170, 160, 230, 0.18), transparent 70%),
+    radial-gradient(ellipse 18% 42% at 93% 60%, rgba(150, 190, 200, 0.22), transparent 70%);
+}
+.fog-back { bottom: 22%; height: 40%; opacity: 0.35; animation: drift 140s linear infinite alternate; }
+.fog-front { bottom: -12%; height: 45%; opacity: 0.55; animation: drift 90s linear infinite alternate-reverse; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-66.66%); } }
+
+/* ---------- Stage ---------- */
+
+#stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  max-width: 100%;
+  padding: 0 46px;
+  transition: opacity 1s;
+}
+.title h1 {
+  margin: 0;
+  font: 700 clamp(1.15rem, 5.4vw, 1.7rem) 'Cinzel Decorative', serif;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #fff2c8, var(--gold) 45%, var(--gold-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(233, 201, 127, 0.45));
+}
+@media (max-width: 520px) { .title-rule { display: none; } }
+.title-rule { width: clamp(16px, 10vw, 60px); height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+/* Intro and the card share the middle row. */
+#intro, #card-wrap { grid-row: 2; grid-column: 1; align-self: center; }
+
+#intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: opacity 0.8s;
+}
+
+#sigil {
+  width: min(64vw, 300px, 42svh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 14px rgba(233, 201, 127, 0.55)) drop-shadow(0 0 40px rgba(157, 132, 255, 0.35));
+  animation: sigilBreath 4.5s ease-in-out infinite;
+}
+#sigil svg { width: 100%; height: 100%; overflow: visible; }
+.s-t { fill: none; stroke: var(--gold); stroke-width: 2.4; }
+.s-h { fill: none; stroke: var(--gold); stroke-width: 1; opacity: 0.5; stroke-dasharray: 2 7; }
+.s-fill { fill: rgba(157, 132, 255, 0.25); stroke: var(--gold); stroke-width: 2.4; }
+.s-moon, .s-star { fill: var(--gold); }
+.s-text { fill: var(--gold); font: 700 15px 'Cinzel Decorative', serif; letter-spacing: 3px; }
+.sigil-outer { animation: spin 70s linear infinite; }
+.sigil-inner { animation: spin 45s linear infinite reverse; }
+.sigil-core { animation: corePulse 3s ease-in-out infinite; transform-origin: 0 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes corePulse { 50% { transform: scale(1.08); } }
+@keyframes sigilBreath { 50% { filter: drop-shadow(0 0 22px rgba(233, 201, 127, 0.75)) drop-shadow(0 0 60px rgba(157, 132, 255, 0.5)); } }
+
+.whisper {
+  margin: 28px 0 6px;
+  font: italic clamp(1.3rem, 5.6vw, 1.7rem) 'IM Fell English', serif;
+  color: var(--cream);
+  text-shadow: 0 0 18px rgba(157, 132, 255, 0.6), 0 2px 6px #000;
+}
+.prompt {
+  margin: 0;
+  max-width: 30ch;
+  font: 400 clamp(0.72rem, 3.2vw, 0.9rem) 'Cinzel Decorative', serif;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  text-wrap: balance;
+  color: var(--gold);
+  text-shadow: 0 2px 6px #000;
+  animation: prompt 2.8s ease-in-out infinite;
+}
+@keyframes prompt { 50% { opacity: 0.45; } }
+
+#stage[data-state='summoning'] #intro { pointer-events: none; }
+#stage[data-state='summoning'] .whisper,
+#stage[data-state='summoning'] .prompt { opacity: 0; transition: opacity 0.5s; animation: none; }
+#stage[data-state='summoning'] #sigil { animation: sigilRise 1.9s cubic-bezier(0.55, 0, 0.75, 0.4) forwards; }
+#stage[data-state='summoning'] .sigil-outer { animation-duration: 3s; }
+#stage[data-state='summoning'] .sigil-inner { animation-duration: 2s; }
+@keyframes sigilRise {
+  to { transform: scale(0.15) rotate(540deg); opacity: 0; filter: drop-shadow(0 0 30px #fff) brightness(3); }
+}
+#stage[data-state='revealed'] #intro { display: none; }
+
+/* ---------- Card ---------- */
+
+/* --ratio (width / height) is set per card by app.js; the sizes are declared here so they pick it up. */
+#card-wrap {
+  --ratio: 0.5583;
+  --card-w: min(88vw, 440px, calc((100svh - 175px) * var(--ratio)));
+  --card-h: calc(var(--card-w) / var(--ratio));
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  visibility: hidden;
+}
+#stage[data-state='revealed'] #card-wrap { visibility: visible; }
+
+.aura {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 226, 160, 0.38), rgba(157, 132, 255, 0.22) 55%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+#stage[data-state='revealed'] .aura { animation: auraIn 2s ease-out forwards, aura 5s ease-in-out 2s infinite; }
+@keyframes auraIn { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: scale(1); } }
+@keyframes aura { 50% { transform: scale(1.08); opacity: 0.7; } }
+
+.float { width: 100%; height: 100%; perspective: 1600px; }
+#stage[data-state='revealed'] .float { animation: float 7s ease-in-out 2s infinite; }
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-9px) rotate(-0.6deg); }
+  70% { transform: translateY(6px) rotate(0.5deg); }
+}
+
+.summon { width: 100%; height: 100%; transform-style: preserve-3d; }
+#stage[data-state='revealed'] .summon { animation: summon 2s cubic-bezier(0.1, 0.8, 0.2, 1) both; }
+/* Only transforms here: filter or opacity on a 3D parent flattens it and breaks backface-visibility. */
+@keyframes summon {
+  0% { transform: scale(0.04) rotateY(-1080deg) rotateZ(-20deg); }
+  100% { transform: scale(1) rotateY(0) rotateZ(0); }
+}
+#stage[data-state='revealed'] .face { animation: faceGlow 2s cubic-bezier(0.1, 0.8, 0.2, 1) both; }
+@keyframes faceGlow {
+  0% { opacity: 0; filter: brightness(5) blur(8px); }
+  15% { opacity: 1; }
+  55% { filter: brightness(1.7) blur(0); }
+  100% { opacity: 1; filter: none; }
+}
+
+#card { display: block; width: 100%; height: 100%; transform-style: preserve-3d; border-radius: calc(var(--card-w) * 0.04); }
+#card .inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1.1s cubic-bezier(0.3, 1.35, 0.45, 1);
+}
+#card.flipped .inner { transform: rotateY(180deg); }
+.face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--card-w) * 0.04);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 0 0 1px rgba(233, 201, 127, 0.35), 0 0 30px rgba(233, 201, 127, 0.35), 0 0 80px rgba(157, 132, 255, 0.35), 0 24px 50px rgba(0, 0, 0, 0.8);
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.face.back { transform: rotateY(180deg); overflow: hidden; background: #0b0816; }
+
+/* The back is the blank card art with live text laid over it; positions are fractions of the card.
+   app.js fits the font sizes of .fortune p and .name to their boxes. */
+.back-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; -webkit-user-drag: none; }
+.back .numeral, .back .name {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  transform: translateY(-50%);
+  text-align: center;
+  white-space: nowrap;
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 700;
+  color: #f0d48f;
+  text-shadow: 0 0 10px rgba(233, 201, 127, 0.45), 0 1px 3px #000;
+}
+.back .numeral { top: 12%; font-size: calc(var(--card-w) * 0.075); }
+.back .name { top: 86.5%; left: 18%; right: 18%; font-size: calc(var(--card-w) * 0.05); }
+/* A thin gold rule with a diamond: under the numeral, over the name. */
+.back .numeral::after, .back .name::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  height: 0.7em;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='%23e9c97f'/%3E%3C/svg%3E") center / 0.42em 0.42em no-repeat,
+    linear-gradient(90deg, transparent, rgba(233, 201, 127, 0.8) 30% 44%, transparent 44% 56%, rgba(233, 201, 127, 0.8) 56% 70%, transparent) center / 100% 1px no-repeat;
+}
+.back .numeral::after { top: 100%; font-size: 0.5em; }
+.back .name::before { bottom: 115%; font-size: 0.8em; }
+.back .fortune {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 20%;
+  bottom: 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.back .fortune::before {
+  content: '';
+  position: absolute;
+  inset: -8% -12%;
+  background: radial-gradient(closest-side, rgba(6, 4, 14, 0.6), rgba(6, 4, 14, 0.3) 70%, transparent);
+}
+.back .fortune p {
+  position: relative;
+  margin: 0;
+  text-align: center;
+  font-family: 'IM Fell English', serif;
+  font-size: 15px;
+  line-height: 1.36;
+  color: var(--cream);
+  text-shadow: 0 1px 3px #000, 0 0 10px rgba(0, 0, 0, 0.9);
+  text-wrap: pretty;
+}
+
+#hint, #again {
+  grid-row: 3;
+  grid-column: 1;
+  margin: 14px 0 0;
+  min-height: 2.6em;
+  font: italic clamp(1rem, 4.4vw, 1.2rem) 'IM Fell English', serif;
+  color: var(--cream);
+  text-shadow: 0 0 14px rgba(157, 132, 255, 0.7), 0 2px 6px #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s;
+}
+#stage[data-state='revealed'] #hint { opacity: 1; transition-delay: 2.2s; animation: prompt 3.5s ease-in-out 3.4s infinite; }
+#stage.read #hint { opacity: 0; animation: none; transition-delay: 0s; }
+#again {
+  font: 400 clamp(0.7rem, 3vw, 0.82rem) 'Cinzel Decorative', serif;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  padding: 0 12px;
+}
+#stage.read #again { opacity: 0.75; pointer-events: auto; transition-delay: 1.4s; }
+
+#flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 50%, #fff 0%, rgba(255, 236, 190, 0.85) 12%, rgba(157, 132, 255, 0.35) 40%, transparent 70%);
+  mix-blend-mode: screen;
+}
+#flash.go { animation: flash 1.4s ease-out; }
+@keyframes flash { 0% { opacity: 0; transform: scale(0.4); } 12% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
+
+#sound {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(10, 8, 20, 0.55);
+  border: 1px solid rgba(233, 201, 127, 0.4);
+  opacity: 0.8;
+  z-index: 5;
+}
+#sound svg { width: 22px; height: 22px; fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#sound svg path:first-child { fill: var(--gold); }
+#sound .cross { display: none; }
+#sound[aria-pressed='false'] .waves { display: none; }
+#sound[aria-pressed='false'] .cross { display: inline; }
+
+@media (prefers-reduced-motion: reduce) {
+  #forest img, .moonbeams, .fog, .sigil-outer, .sigil-inner, .sigil-core { animation: none !important; }
+  #stage[data-state='revealed'] .summon { animation: none; }
+  #stage[data-state='revealed'] .face { animation: fadeIn 1s both; }
+  #stage[data-state='revealed'] .float { animation: none; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+}

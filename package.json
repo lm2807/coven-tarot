@@ -1,0 +1,16 @@
+{
+  "name": "coven-tarot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cards": "node art/import.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "reset": "curl -fsS -X POST -H \"Authorization: Bearer $(cat .reset-key)\" https://coven-tarot.danberman.workers.dev/api/reset && echo"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0",
+    "sharp": "^0.35.5",
+    "wrangler": "^4.151.1"
+  }
+}
