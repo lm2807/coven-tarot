@@ -48,3 +48,7 @@ new one: `openssl rand -hex 16 > .reset-key && npx wrangler secret put RESET_KEY
 Write a single URL record with the site's address using a tag-writing app such as NFC Tools. iPhones (XS and later)
 read tags without an app; hold the top edge of the phone to the tag. Keep the tag away from metal.
 Sound starts on the first touch (browsers block audio until then). On iPhone it plays even in silent mode.
+
+## License
+
+The code is [MIT](LICENSE). The fonts in `public/fonts/` are under the SIL Open Font License. The card art and fortunes aren't covered by the MIT License.
